@@ -6,10 +6,11 @@ shopt -s extglob
 
 threshold=200
 email_destination="root"
-http_var_log_dir="/var/log/apache2"
+apache_var_log_dir="/var/log/apache2"
+nginx_var_log_dir="/var/log/nginx"
 date_previous_minute="$(date -d "1 minutes ago" '+%d/%b/%Y:%H:%M')"
 
-for log_file in "${http_var_log_dir}/"*"access.log"; do
+for log_file in "${apache_var_log_dir}/"*"access.log" "${nginx_var_log_dir}/"*"access.log"; do
   count_successful_requests="$(
     grep -Ein ".*\[${date_previous_minute}.*" "$log_file" \
       | grep -Einv ".*\.css .*" \
