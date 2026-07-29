@@ -22,8 +22,7 @@ http_spam_watcher_conf_name="http-spam-watcher.conf"
 apache_var_log_dir="/var/log/apache2"
 nginx_var_log_dir="/var/log/nginx"
 
-default_config="
-mail_destination=
+default_config="mail_destination=
 mail_sender=
 gotify_url=
 gotify_app_token=
@@ -118,7 +117,7 @@ if [ "${1:-}" = "test-notifications" ]; then
     echo "Testing notifications"
     if is_mail_setup; then
     echo "Mail is set up, sending test mail notifications to $mail_sender from $mail_destination"
-      send_mail "Test mail notification from $app_name $app_version (hostname -f)" \
+      send_mail "Test mail notification from $app_name $app_version $(hostname -f)" \
         "This is a test"
     else
       echo "Mail is NOT set up, please edit ${opt_folder_path}/${http_spam_watcher_conf_name}"
@@ -126,7 +125,7 @@ if [ "${1:-}" = "test-notifications" ]; then
 
     if is_gotify_setup; then
     echo "Gotify is set up, sending gotify mail notifications"
-      gotify_send_message "Test mail notification from $app_name $app_version (hostname -f)" \
+      gotify_send_message "Test mail notification from $app_name $app_version $(hostname -f)" \
         "This is a test"
     else 
       echo "Gotify is NOT set up please edit ${opt_folder_path}/${http_spam_watcher_conf_name}"
