@@ -41,10 +41,10 @@ function install() {
   mkdir "$opt_folder_path"
   echo "creating \"${opt_folder_path}/${http_spam_watcher_script_name}\""
   cp "${top_dir}/${http_spam_watcher_script_name}" "${opt_folder_path}"
-  echo "creating \"$http_spam_watcher_cron_file_path\""
-  echo "$default_cron" > "$http_spam_watcher_cron_file_path"
   echo "creating \"${opt_folder_path}/${http_spam_watcher_conf_name}\""
   echo "$default_config" > "${opt_folder_path}/${http_spam_watcher_conf_name}"
+  echo "creating \"$http_spam_watcher_cron_file_path\""
+  echo "$default_cron" > "$http_spam_watcher_cron_file_path"
   echo "installed with success"
 }
 
@@ -111,7 +111,7 @@ source "${opt_folder_path}/${http_spam_watcher_conf_name}"
 #gotify_app_token
 #gotify_url
 
-if [ "$1" = "test-notifications" ]; then
+if [ "${1:-}" = "test-notifications" ]; then
     echo "Testing notifications"
     if is_mail_setup; then
     echo "Mail is set up, sending test mail notifications"
