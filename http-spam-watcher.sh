@@ -30,7 +30,7 @@ gotify_app_token=
 gotify_priority=
 "
 default_cron="m h dom m dow user script
-*/10 * * * * root \"${opt_folder_path}/${http_spam_watcher_script_name}\""
+*/10 * * * * root \"${opt_folder_path}/${http_spam_watcher_script_name} > /dev/null\""
 
 function install() {
   if [ -d "$opt_folder_path" ]; then
@@ -71,6 +71,8 @@ function is_mail_setup() {
     || return 1
 }
 
+#we add space in title, because there is a render bug in gotify-tray
+#when title is short
 gotify_send_message() {
   curl -X 'POST' \
   "$gotify_url/message" \
@@ -79,7 +81,7 @@ gotify_send_message() {
   -H 'Content-Type: application/json' \
   -d "{
         \"message\": \"$2\",
-        \"title\": \"$1\",
+        \"title\": \"$1                             \",
         \"priority\": $gotify_priority
       }"
 }
@@ -87,7 +89,7 @@ gotify_send_message() {
 function send_mail {
   local subject=$1
   local message=$2
-  printf "%s" "$1" | mail -s "$2" -r "$mail_sender" "$mail_destination"
+  printf "%s" "$2" | mail -s "$1" -r "$mail_sender" "$mail_destination"
 }
 
 if [ "${1:-}" = "install" ]; then
@@ -115,7 +117,7 @@ source "${opt_folder_path}/${http_spam_watcher_conf_name}"
 if [ "${1:-}" = "test-notifications" ]; then
     echo "Testing notifications"
     if is_mail_setup; then
-    echo "Mail is set up, sending test mail notifications"
+    echo "Mail is set up, sending test mail notifications to $mail_sender from $mail_destination"
       send_mail "Test mail notification from $app_name $app_version (hostname -f)" \
         "This is a test"
     else
