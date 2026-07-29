@@ -67,7 +67,8 @@ function is_gotify_setup() {
 function is_mail_setup() {
   [ -n "$mail_destination" ] \
     && [ -n "$mail_sender" ] \
-    && return 0 || return 1
+    && return 0 \
+    || return 1
 }
 
 gotify_send_message() {
@@ -117,7 +118,7 @@ if [ "${1:-}" = "test-notifications" ]; then
     echo "Mail is set up, sending test mail notifications"
       send_mail "Test mail notification from $app_name $app_version (hostname -f)" \
         "This is a test"
-    fi
+    else
       echo "Mail is NOT set up, please edit ${opt_folder_path}/${http_spam_watcher_conf_name}"
     fi
 
