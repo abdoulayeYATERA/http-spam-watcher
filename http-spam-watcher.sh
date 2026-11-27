@@ -13,7 +13,7 @@ my_real_name=${my_path##*/}
 threshold=200
 
 app_name="http-spam-watcher"
-app_version="1.0.0"
+app_version="1.0.1"
 
 opt_folder_path="/opt/http-spam-watcher"
 http_spam_watcher_cron_file_path="/etc/cron.d/http-spam-watcher"
@@ -28,8 +28,8 @@ gotify_url=
 gotify_app_token=
 gotify_priority=
 "
-default_cron="m h dom m dow user script
-*/10 * * * * root \"${opt_folder_path}/${http_spam_watcher_script_name} > /dev/null\""
+default_cron="#m h dom m dow user script
+*/10 * * * * root \"${opt_folder_path}/${http_spam_watcher_script_name}\" > /dev/null"
 
 function install() {
   if [ -d "$opt_folder_path" ]; then
