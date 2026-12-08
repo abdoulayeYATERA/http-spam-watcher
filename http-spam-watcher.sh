@@ -3,6 +3,9 @@
 #email if there is too many
 set -euo pipefail
 shopt -s extglob
+# unmatched globs expand to nothing (e.g. nginx not installed): the loop skips
+# that dir instead of grep-ing a literal "*access.log" path
+shopt -s nullglob
 
 
 my_name=${0##*/}
@@ -13,7 +16,7 @@ my_real_name=${my_path##*/}
 threshold=200
 
 app_name="http-spam-watcher"
-app_version="1.0.1"
+app_version="1.1.0"
 
 opt_folder_path="/opt/http-spam-watcher"
 http_spam_watcher_cron_file_path="/etc/cron.d/http-spam-watcher"
@@ -77,12 +80,9 @@ gotify_send_message() {
   "$gotify_url/message" \
   -H 'accept: application/json' \
   -H "X-Gotify-Key: $gotify_app_token" \
-  -H 'Content-Type: application/json' \
-  -d "{
-        \"message\": \"$2\",
-        \"title\": \"$1                             \",
-        \"priority\": $gotify_priority
-      }"
+  --data-urlencode "title=$1" \
+  --data-urlencode "message=$2" \
+  --data-urlencode "priority=${gotify_priority}"
 }
 
 function send_mail {
@@ -145,11 +145,9 @@ for log_file in "${apache_var_log_dir}/"*"access.log" "${nginx_var_log_dir}/"*"a
 
   if [ "$count_requests" -gt "$threshold" ]; then
     subject="HTTP spam alert on $(hostname -f) ($log_file)"
-    message="$log_file received $count_requests requests" \
-      " in one minute ($date_previous_minute)
-      " \
-      "Note that this number does not includes css, js and images" \
-
+    message="$log_file received $count_requests requests
+in one minute ($date_previous_minute)
+Note that this number does not includes css, js and images"
     if is_mail_setup; then
       send_mail $subject $message
     fi
