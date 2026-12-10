@@ -133,23 +133,21 @@ if [ "${1:-}" = "test-notifications" ]; then
     exit 0
 fi
 
-date_previous_minute="$(date -d "1 minutes ago" '+%d/%b/%Y:%H:%M')"
+date_previous_minute="$(LC_ALL=C date -d "1 minutes ago" '+%d/%b/%Y:%H:%M')"
 
 for log_file in "${apache_var_log_dir}/"*"access.log" "${nginx_var_log_dir}/"*"access.log"; do
   count_requests="$(
     grep -Ein ".*\[${date_previous_minute}.*" "$log_file" \
-      | grep -Einv ".*\.css .*" \
-      | grep -Einv ".*\.js .*" \
-      | grep -Einv ".*\.(\.jpg|\.jpeg|\.png|\.svg) .*" \
+      | grep -Eiv "\.(css|js|jpe?g|png|svg)[? ]" \
       | wc -l || true)"
 
   if [ "$count_requests" -gt "$threshold" ]; then
     subject="HTTP spam alert on $(hostname -f) ($log_file)"
     message="$log_file received $count_requests requests
 in one minute ($date_previous_minute)
-Note that this number does not includes css, js and images"
+Note that this number does not include css, js and images"
     if is_mail_setup; then
-      send_mail $subject $message
+      send_mail "$subject" "$message"
     fi
 
     if is_gotify_setup; then
