@@ -73,8 +73,6 @@ function is_mail_setup() {
     || return 1
 }
 
-#we add space in title, because there is a render bug in gotify-tray
-#when title is short
 gotify_send_message() {
   curl --silent --show-error -X 'POST' \
   "$gotify_url/message" \
