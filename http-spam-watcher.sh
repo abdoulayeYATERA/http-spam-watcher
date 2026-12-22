@@ -16,7 +16,7 @@ my_real_name=${my_path##*/}
 threshold=200
 
 app_name="http-spam-watcher"
-app_version="1.1.0"
+app_version="1.1.1"
 
 opt_folder_path="/opt/http-spam-watcher"
 http_spam_watcher_cron_file_path="/etc/cron.d/http-spam-watcher"
@@ -133,10 +133,13 @@ fi
 
 date_previous_minute="$(LC_ALL=C date -d "1 minutes ago" '+%d/%b/%Y:%H:%M')"
 
+static_request_methods='GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS|TRACE|CONNECT|PROPFIND|PROPPATCH|MKCOL|COPY|MOVE|LOCK|UNLOCK|ACL|REPORT|SEARCH|PURGE|MKCALENDAR'
+static_request_path='\.(css|js|jpe?g|png|svg)([? "])'
+
 for log_file in "${apache_var_log_dir}/"*"access.log" "${nginx_var_log_dir}/"*"access.log"; do
   count_requests="$(
     grep -Ein ".*\[${date_previous_minute}.*" "$log_file" \
-      | grep -Eiv "\.(css|js|jpe?g|png|svg)[? ]" \
+      | grep -Eiv "\"(${static_request_methods}) [^\"?]*${static_request_path}" \
       | wc -l || true)"
 
   if [ "$count_requests" -gt "$threshold" ]; then
